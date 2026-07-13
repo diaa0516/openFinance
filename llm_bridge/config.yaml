@@ -1,0 +1,34 @@
+# llm_bridge/config.yaml
+# ---------------------------------------------------------
+# All LLM routing settings live here.
+# Swap model names or timeouts WITHOUT touching Python code.
+#
+# NOTE: This file is read on every generate() call so changes
+# take effect immediately — no restart needed.
+# ---------------------------------------------------------
+
+tiers:
+  - tier: 1
+    name: "qwen2.5-coder:7b"
+    provider: "ollama"
+    timeout_seconds: 120      # 2 min — qwen is large, give it time on CPU
+    max_retries: 1            # retry once before falling to tier 2
+
+  - tier: 2
+    name: "llama3.2:latest"
+    provider: "ollama"
+    timeout_seconds: 90       # 1.5 min — llama3.2 is smaller and faster
+    max_retries: 1            # retry once before raising BridgeExhaustedError
+
+# No tier 3 — no Anthropic key configured.
+# If you add one later, add a tier 3 entry here and update router.py.
+# IMPORTANT: when adding a cloud tier, implement the privacy-flag check
+# in router.py first (see TODO there) before enabling it.
+
+generation_defaults:
+  max_tokens: 2000
+  temperature: 0.3            # lower = more factual / less creative (0.0–1.0)
+
+logging:
+  log_file: "logs/bridge.log"
+  level: "INFO"               # change to DEBUG for verbose per-token output
