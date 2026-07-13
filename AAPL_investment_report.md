@@ -1,0 +1,1 @@
+{"name": "handoff", "arguments": {"to_agent": "report", "reason": "Generate a polished equity research report for AAPL in markdown format."}}
