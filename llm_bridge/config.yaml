@@ -32,3 +32,6 @@ generation_defaults:
 logging:
   log_file: "logs/bridge.log"
   level: "INFO"               # change to DEBUG for verbose per-token output
+
+sec:
+  user_agent: "Murtaza admin@example.com"  # SEC EDGAR requires this format
