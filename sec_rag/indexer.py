@@ -80,8 +80,9 @@ def index_10k(ticker: str):
             ids.append(f"{ticker.lower()}_{section_name.replace(' ', '_')}_{i}")
             
     if docs:
-        # Add in batches to avoid huge requests
-        batch_size = 50
+        # Add in batches to avoid huge requests.
+        # Batch size lowered to 10 to avoid httpx.ReadTimeout when embedding huge fallback text on slow machines.
+        batch_size = 10
         for i in range(0, len(docs), batch_size):
             collection.add(
                 documents=docs[i:i+batch_size],

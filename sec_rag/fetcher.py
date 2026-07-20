@@ -65,6 +65,13 @@ def fetch_latest_10k(ticker: str) -> dict:
             sections[k] = str(v).encode("utf-8", "replace").decode("utf-8")
         else:
             sections[k] = ""
+            
+    # Fallback: if all sections are empty, the edgartools parser failed for this company's HTML format.
+    # We will just dump the entire filing's text into Item 1 so RAG has something to search.
+    if not any(sections.values()):
+        print(f"[Fetcher] Warning: Item parser failed for {ticker}. Falling back to full filing text.")
+        full_text = filings[0].text() or filings[0].markdown() or ""
+        sections["Item 1"] = str(full_text).encode("utf-8", "replace").decode("utf-8")
 
     # Save to cache
     with open(cache_file, "w", encoding="utf-8") as f:

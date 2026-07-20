@@ -11,18 +11,19 @@ def new_init(self, *args, **kwargs):
     old_init(self, *args, **kwargs)
 ollama_base.Ollama.__init__ = new_init
 
+from llm_bridge.router import generate
+from docx import Document
+
 def main():
-    configure(sec_user_agent="MyApp admin@example.com")
-    print("Initializing Hermes with Ollama llama3.2 model...")
-    h = Hermes(provider="ollama", model="llama3.2:latest", verbose=True)
+    print("Initializing report generation via LLM Bridge...")
     
     query = "Generate a comprehensive investment report for Apple (AAPL)."
     print(f"Running query: {query}")
     
     try:
-        result = h.invoke(query)
-        if "response" in result:
-            report_text = str(result["response"])
+        response = generate(query, max_tokens=1500)
+        report_text = response.text
+
             print("\nResponse Snippet:")
             print(report_text[:500])
             

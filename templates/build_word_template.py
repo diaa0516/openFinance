@@ -313,6 +313,8 @@ def _financial_analysis(doc):
     doc.add_paragraph()
     _body_para(doc, "Management Commentary on Financials:")
     _placeholder(doc, "financial_commentary")
+    _body_para(doc, "AI Forecast (Kronos/TimesFM):")
+    _placeholder(doc, "forecast_commentary", label="Step 6 Placeholder")
 
 
 def _dcf_valuation(doc):

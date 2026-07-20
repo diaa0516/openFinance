@@ -135,6 +135,7 @@ def build_assumptions(wb):
     _data_row(ws, 5,  "Ticker",          "{{ticker}}",       tint=True)
     _data_row(ws, 6,  "Report Date",     "{{report_date}}",  tint=False)
     _data_row(ws, 7,  "Analyst",         "{{analyst}}",      tint=True)
+    _data_row(ws, 8,  "AI Forecast",     "{{forecast_commentary}}", tint=False)
 
     # ── Market Data ─────────────────────────────────────────────────────────
     _title_row(ws, 9, "MARKET DATA (TTM — filled by pipeline)", merge_to_col="C")
@@ -205,6 +206,13 @@ def build_assumptions(wb):
         '=IF(ISNUMBER(Terminal_Value!B16),TEXT(Terminal_Value!B16,"0%")&" of total DCF","")',
         tint=False
     )
+    # Rule 4 row - EV reconciliation
+    _data_row(ws, 34,
+        "Rule 4: EV Reconciles (Eq + Debt)",
+        '=IF(ABS((Terminal_Value!B21+Terminal_Value!B20)-Terminal_Value!B19)<1,"✓ OK","⚠ VIOLATION")',
+        'Cross-check EV = Equity + Net Debt',
+        tint=True
+    )
 
     # Conditional formatting — green/red on the status cells (B31:B33)
     green_fill = PatternFill(start_color=C_GREEN_FILL, end_color=C_GREEN_FILL, fill_type="solid")
@@ -229,6 +237,12 @@ def build_assumptions(wb):
         formula=["Terminal_Value!$B$16<0.9"], fill=green_fill, font=green_font))
     ws.conditional_formatting.add("B33", FormulaRule(
         formula=["Terminal_Value!$B$16>=0.9"], fill=red_fill, font=red_font))
+
+    # Rule 4
+    ws.conditional_formatting.add("B34", FormulaRule(
+        formula=["ABS((Terminal_Value!$B$21+Terminal_Value!$B$20)-Terminal_Value!$B$19)<1"], fill=green_fill, font=green_font))
+    ws.conditional_formatting.add("B34", FormulaRule(
+        formula=["ABS((Terminal_Value!$B$21+Terminal_Value!$B$20)-Terminal_Value!$B$19)>=1"], fill=red_fill, font=red_font))
 
     return ws
 

@@ -19,6 +19,9 @@ logs/
 # SEC filing cache (large, re-downloadable)
 sec_cache/
 
+# ChromaDB vector store (re-generatable)
+db/
+
 # Generated reports (output, not source)
 reports/
 

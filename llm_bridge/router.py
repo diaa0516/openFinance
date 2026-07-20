@@ -74,11 +74,9 @@ def _setup_logger(log_file: str, level_str: str) -> logging.Logger:
 class BridgeResponse:
     """Returned by every generate() call."""
     text: str                          # The generated text
-    model: str                         # Exact model name that served the response
-    tier: int                          # 1 = primary, 2 = fallback
+    source: str                        # "ollama" or "anthropic"
     latency_ms: int                    # Wall-clock time for the successful call
     retries: int                       # How many retries happened before success
-    total_attempts: int                # Total individual model calls made
 
 
 class BridgeExhaustedError(Exception):
@@ -159,6 +157,7 @@ def generate(
     context: Optional[dict] = None,
     max_tokens: Optional[int] = None,
     temperature: Optional[float] = None,
+    sensitive: bool = False,
 ) -> BridgeResponse:
     """
     Route a prompt through the tier chain and return a BridgeResponse.
@@ -168,9 +167,10 @@ def generate(
         context:     Optional dict of key/value pairs injected as a system message.
         max_tokens:  Override default max_tokens from config.
         temperature: Override default temperature from config.
+        sensitive:   If True, blocks falling back to cloud providers.
 
     Returns:
-        BridgeResponse with text, model, tier, latency_ms, retries, total_attempts.
+        BridgeResponse with text, source, latency_ms, retries.
 
     Raises:
         BridgeExhaustedError: If every tier and every retry fails.
@@ -194,6 +194,12 @@ def generate(
         model      = tier_cfg["name"]
         timeout    = tier_cfg["timeout_seconds"]
         max_retry  = tier_cfg["max_retries"]
+
+        provider   = tier_cfg.get("provider", "ollama")
+
+        if provider == "cloud" and sensitive:
+            logger.warning("BRIDGE | tier=%d model=%s | PRIVACY_BLOCK: skipped cloud tier because sensitive=True", tier_num, model)
+            continue
 
         logger.info(
             "BRIDGE | tier=%d model=%s | attempting (timeout=%ds, max_retries=%d)",
@@ -222,17 +228,15 @@ def generate(
                 retries_used = attempts_this_tier - 1
 
                 logger.info(
-                    "BRIDGE | tier=%d model=%s | SUCCESS latency=%dms retries=%d total_attempts=%d",
-                    tier_num, model, latency_ms, retries_used, total_attempts,
+                    "BRIDGE | tier=%d model=%s | SUCCESS latency=%dms retries=%d",
+                    tier_num, model, latency_ms, retries_used,
                 )
 
                 return BridgeResponse(
                     text=text,
-                    model=model,
-                    tier=tier_num,
+                    source=provider,
                     latency_ms=latency_ms,
                     retries=retries_used,
-                    total_attempts=total_attempts,
                 )
 
             except Exception as exc:

@@ -11,13 +11,13 @@ tiers:
   - tier: 1
     name: "qwen2.5-coder:7b"
     provider: "ollama"
-    timeout_seconds: 120      # 2 min — qwen is large, give it time on CPU
+    timeout_seconds: 300      # 2 min — qwen is large, give it time on CPU
     max_retries: 1            # retry once before falling to tier 2
 
   - tier: 2
     name: "llama3.2:latest"
     provider: "ollama"
-    timeout_seconds: 90       # 1.5 min — llama3.2 is smaller and faster
+    timeout_seconds: 300       # 1.5 min — llama3.2 is smaller and faster
     max_retries: 1            # retry once before raising BridgeExhaustedError
 
 # No tier 3 — no Anthropic key configured.
@@ -34,4 +34,4 @@ logging:
   level: "INFO"               # change to DEBUG for verbose per-token output
 
 sec:
-  user_agent: "Murtaza admin@example.com"  # SEC EDGAR requires this format
+  user_agent: "CHANGE_ME your@real-email.com"  # ← UPDATE THIS before running! SEC EDGAR requires real name + email.
