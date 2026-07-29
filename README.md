@@ -90,20 +90,5 @@ Reports saved to `reports/`:
 
 ---
 
-## Project Status
 
-### ✅ Week 1 — Complete
-- [x] 3-tier LLM router with timeout/fallback (`llm_bridge/`)
-- [x] Damodaran 3-stage DCF engine (`dcf_engine.py`)
-- [x] 7-sheet Excel DCF model with Damodaran Rule 1–4 checks
-- [x] 13-section Word investment memo with `{{placeholder}}` injection
-- [x] SEC EDGAR RAG pipeline (ChromaDB + Nomic embeddings + caching)
-- [x] End-to-end orchestrator with date-stamped filenames + PDF export
 
-### 🚧 Week 2 — To Do
-- [ ] Replace `forecasting.py` stub with Kronos/TimesFM timeseries model
-- [ ] Pull 3-year historical financials table from yfinance
-- [ ] ESG data ingestion (currently all `N/A`)
-- [ ] Fix hardcoded `sector = "Technology"` → `yfinance info.get("sector")`
-- [ ] Bull/Bear/Base cases — let LLM generate instead of hardcoded strings
-- [ ] CLI flags: `--no-pdf`, `--output-dir`
