@@ -5,33 +5,60 @@
 #
 # NOTE: This file is read on every generate() call so changes
 # take effect immediately — no restart needed.
+#
+# ROUTING STRATEGY:
+#   Tier 1 (primary):  Ollama/Qwen — target 90%+ of all traffic
+#   Tier 2 (local fb): Ollama/DeepSeek — only if confidence < 0.7
+#   Tier 3 (cloud):    Anthropic/Claude — only if confidence < 0.7 AND local tiers fail
+#
+# LATENCY BUDGET: 30 seconds per tier (hard cut-off)
 # ---------------------------------------------------------
+
+latency_budget_seconds: 30   # Hard per-tier latency cut-off; escalate immediately on breach
 
 tiers:
   - tier: 1
-    name: "qwen2.5-coder:7b"
+    name: "qwen2.5-coder:7b"      # Primary — Qwen (swap to qwen2.5vl:7b if VL model installed)
     provider: "ollama"
-    timeout_seconds: 300      # 2 min — qwen is large, give it time on CPU
-    max_retries: 1            # retry once before falling to tier 2
+    timeout_seconds: 30           # Hard 30-second budget
+    max_retries: 1
+    cost_per_1k_tokens: 0.0       # Free (local)
+    min_confidence: 0.0           # Always try tier 1 first
 
   - tier: 2
-    name: "llama3.2:latest"
+    name: "deepseek-r1:7b"        # Local fallback — only reached if tier 1 confidence < 0.7
     provider: "ollama"
-    timeout_seconds: 300       # 1.5 min — llama3.2 is smaller and faster
-    max_retries: 1            # retry once before raising BridgeExhaustedError
+    timeout_seconds: 30
+    max_retries: 1
+    cost_per_1k_tokens: 0.0       # Free (local)
+    min_confidence: 0.0           # Try if confidence_threshold triggers escalation
 
-# No tier 3 — no Anthropic key configured.
-# If you add one later, add a tier 3 entry here and update router.py.
-# IMPORTANT: when adding a cloud tier, implement the privacy-flag check
-# in router.py first (see TODO there) before enabling it.
+  - tier: 3
+    name: "claude-3-5-haiku-20241022"   # Cloud fallback — only if local tiers fail or confidence < 0.7
+    provider: "anthropic"
+    timeout_seconds: 30
+    max_retries: 1
+    cost_per_1k_tokens_input: 0.00025    # $0.25 / 1M input tokens
+    cost_per_1k_tokens_output: 0.00125   # $1.25 / 1M output tokens
+    min_confidence: 0.0
+    # IMPORTANT: Cloud privacy rule — never send sensitive=True prompts to this tier
+    # See privacy_block check in router.py
+
+# Confidence threshold: if the primary tier returns confidence below this,
+# escalate to the next tier (but still return the primary result if all others fail).
+confidence_threshold: 0.7
 
 generation_defaults:
   max_tokens: 2000
-  temperature: 0.3            # lower = more factual / less creative (0.0–1.0)
+  temperature: 0.3            # lower = more factual / less creative (0.0-1.0)
 
 logging:
   log_file: "logs/bridge.log"
   level: "INFO"               # change to DEBUG for verbose per-token output
 
+cost_tracking:
+  enabled: true
+  log_file: "logs/cost_tracking.jsonl"
+
 sec:
-  user_agent: "CHANGE_ME your@real-email.com"  # ← UPDATE THIS before running! SEC EDGAR requires real name + email.
+  user_agent: "diyadd1616@gmail.com"  # SEC EDGAR requires real name + email.

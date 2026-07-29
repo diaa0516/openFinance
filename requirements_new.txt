@@ -1,0 +1,42 @@
+# requirements_new.txt
+# -----------------------------------------------------------------------
+# New dependencies introduced by the framework adoption plan.
+# Install these AFTER the existing requirements.txt dependencies are in place.
+#
+# Usage:
+#   pip install -r requirements_new.txt
+#
+# NOTE: tensortrade is sandboxed — only needed for sandbox/rl_strategy/.
+#       If you only want the qlib modules, install sections 1 + 2 below.
+# -----------------------------------------------------------------------
+
+# -----------------------------------------------------------------------
+# 1. qlib — replaces custom backtesting engine + factor/alpha pipeline
+#    + hybrid order execution (PPO / OPDS)
+# -----------------------------------------------------------------------
+pyqlib>=0.9.1
+
+# qlib RL extras (for execution/order_executor.py qlib_rl=True path)
+# Uncomment when qlib RL is confirmed stable on your platform:
+# pyqlib[rl]>=0.9.1
+
+# -----------------------------------------------------------------------
+# 2. RL / optimisation shared deps (used by both qlib RL and tensortrade)
+# -----------------------------------------------------------------------
+stable-baselines3>=2.3.0
+gymnasium>=0.29.0
+
+# -----------------------------------------------------------------------
+# 3. tensortrade — SANDBOXED (sandbox/rl_strategy/ only)
+#    Consider installing in a separate venv to keep it isolated:
+#      python -m venv venv_sandbox
+#      venv_sandbox\Scripts\activate
+#      pip install tensortrade stable-baselines3 gymnasium
+# -----------------------------------------------------------------------
+tensortrade>=1.0.3
+
+# -----------------------------------------------------------------------
+# 4. Data / utility deps (shared across new modules)
+# -----------------------------------------------------------------------
+pandas>=2.0.0           # already present in existing env; min version bump
+numpy>=1.26.0           # same

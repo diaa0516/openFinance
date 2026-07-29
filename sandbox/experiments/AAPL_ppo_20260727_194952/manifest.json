@@ -1,0 +1,11 @@
+{
+  "ticker": "AAPL",
+  "start_date": "2022-01-01",
+  "end_date": "2023-12-31",
+  "window_size": 20,
+  "timesteps": 1000,
+  "initial_balance": 100000.0,
+  "experiment_name": "AAPL_ppo_20260727_194952",
+  "timestamp": "20260727_194952",
+  "status": "started"
+}

@@ -1,0 +1,40 @@
+# requirements.txt
+# -----------------------------------------------------------------------
+# Core / original project dependencies (pre-adoption-plan)
+# Install this FIRST, then requirements_new.txt for the new framework deps.
+#
+# Usage:
+#   pip install -r requirements.txt
+# -----------------------------------------------------------------------
+
+# --- API layer ---
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+pydantic>=2.0.0
+
+# --- LLM bridge ---
+ollama>=0.2.0
+PyYAML>=6.0
+
+# --- DCF / market data ---
+yfinance>=0.2.40
+
+# --- SEC RAG pipeline ---
+chromadb>=0.5.0
+edgartools>=2.0.0
+
+# --- Report generation ---
+python-docx>=1.1.0
+openpyxl>=3.1.0
+matplotlib>=3.8.0
+docx2pdf>=0.1.8
+
+# --- Forecasting stub ---
+# (forecasting.py only uses stdlib + yfinance currently)
+
+# --- Utilities ---
+requests>=2.31.0
+reportlab>=4.0.0
+anthropic>=0.18.0
+shap>=0.44.0
+
